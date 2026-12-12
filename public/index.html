@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FreelanceFlow full-stack: proyectos, clientes, prioridades, fechas y tecnologías por usuario.">
+    <title>FreelanceFlow Full-Stack</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <header class="app-header">
+        <p class="eyebrow">FreelanceFlow Full-Stack</p>
+        <h1>Organiza tu trabajo sin perder nada</h1>
+        <p>Proyectos, clientes, prioridades, fechas y tecnologías con cuentas, persistencia real y sincronización.</p>
+    </header>
+
+    <main class="app-main">
+        <section id="auth-view" class="panel auth-panel" aria-labelledby="auth-title">
+            <h2 id="auth-title">Accede a tu espacio</h2>
+            <p class="muted">Crea una cuenta o inicia sesión. Tus proyectos están separados por usuario.</p>
+
+            <div class="auth-tabs" role="tablist" aria-label="Acceso">
+                <button id="show-login" type="button" class="button button--primary" role="tab" aria-selected="true">Iniciar sesión</button>
+                <button id="show-register" type="button" class="button button--ghost" role="tab" aria-selected="false">Crear cuenta</button>
+            </div>
+
+            <form id="login-form" class="auth-form">
+                <div class="field">
+                    <label for="login-email">Correo electrónico</label>
+                    <input id="login-email" name="email" type="email" autocomplete="email" required maxlength="254">
+                    <span class="field-error" id="login-email-error"></span>
+                </div>
+                <div class="field">
+                    <label for="login-password">Contraseña</label>
+                    <input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="200">
+                    <span class="field-error" id="login-password-error"></span>
+                </div>
+                <button class="button button--primary" type="submit">Iniciar sesión</button>
+            </form>
+
+            <form id="register-form" class="auth-form" hidden>
+                <div class="field">
+                    <label for="register-email">Correo electrónico</label>
+                    <input id="register-email" name="email" type="email" autocomplete="email" required maxlength="254">
+                    <span class="field-error" id="register-email-error"></span>
+                </div>
+                <div class="field">
+                    <label for="register-password">Contraseña <small>Mínimo 8 caracteres</small></label>
+                    <input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+                    <span class="field-error" id="register-password-error"></span>
+                </div>
+                <div class="field">
+                    <label for="register-password-confirm">Repite la contraseña</label>
+                    <input id="register-password-confirm" name="passwordConfirm" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+                    <span class="field-error" id="register-password-confirm-error"></span>
+                </div>
+                <button class="button button--primary" type="submit">Crear cuenta</button>
+            </form>
+
+            <p id="auth-message" class="form-message" role="alert"></p>
+        </section>
+
+        <div id="app-view" hidden>
+            <section class="account-bar panel" aria-label="Cuenta">
+                <div>
+                    <span class="muted">Sesión iniciada</span>
+                    <strong id="user-email"></strong>
+                </div>
+                <div class="project-actions">
+                    <button id="export-projects" class="button" type="button">Exportar JSON</button>
+                    <button id="import-projects" class="button" type="button">Importar JSON</button>
+                    <input id="import-file" type="file" accept="application/json,.json" hidden>
+                    <button id="logout" class="button button--ghost" type="button">Cerrar sesión</button>
+                </div>
+            </section>
+
+            <section class="dashboard" aria-label="Resumen de proyectos">
+                <div class="stat"><span>Total</span><strong id="count-total">0</strong></div>
+                <div class="stat"><span>Pendientes</span><strong id="count-pendiente">0</strong></div>
+                <div class="stat"><span>En progreso</span><strong id="count-en-progreso">0</strong></div>
+                <div class="stat"><span>Completados</span><strong id="count-completado">0</strong></div>
+            </section>
+
+            <section class="panel form-panel" aria-labelledby="form-title">
+                <div class="panel-header">
+                    <h2 id="form-title">Nuevo proyecto</h2>
+                    <button id="cancel-edit" class="button button--ghost" type="button" hidden>Cancelar edición</button>
+                </div>
+
+                <form id="project-form" novalidate>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="project-name">Nombre <span aria-hidden="true">*</span></label>
+                            <input id="project-name" name="name" type="text" maxlength="100" required autocomplete="off">
+                            <span class="field-error" id="name-error"></span>
+                        </div>
+                        <div class="field">
+                            <label for="project-client">Cliente</label>
+                            <input id="project-client" name="client" type="text" maxlength="100" autocomplete="off">
+                            <span class="field-error" id="client-error"></span>
+                        </div>
+                        <div class="field full-width">
+                            <label for="project-summary">Resumen <span aria-hidden="true">*</span></label>
+                            <textarea id="project-summary" name="summary" maxlength="600" rows="4" required></textarea>
+                            <span class="field-error" id="summary-error"></span>
+                        </div>
+                        <div class="field">
+                            <label for="project-due-date">Fecha límite</label>
+                            <input id="project-due-date" name="dueDate" type="date">
+                            <span class="field-error" id="dueDate-error"></span>
+                            <small>No se permiten fechas pasadas.</small>
+                        </div>
+                        <div class="field">
+                            <label for="project-status">Estado</label>
+                            <select id="project-status" name="status">
+                                <option value="pendiente">Pendiente</option>
+                                <option value="en-progreso">En progreso</option>
+                                <option value="completado">Completado</option>
+                            </select>
+                            <span class="field-error" id="status-error"></span>
+                        </div>
+                        <div class="field">
+                            <label for="project-priority">Prioridad</label>
+                            <select id="project-priority" name="priority">
+                                <option value="baja">Baja</option>
+                                <option value="media" selected>Media</option>
+                                <option value="alta">Alta</option>
+                            </select>
+                            <span class="field-error" id="priority-error"></span>
+                        </div>
+                        <div class="field full-width">
+                            <label for="project-stack">Stack tecnológico</label>
+                            <input id="project-stack" name="stack" type="text" maxlength="300" placeholder="HTML, CSS, JavaScript" autocomplete="off">
+                            <span class="field-error" id="stack-error"></span>
+                            <small>Separa las tecnologías con comas.</small>
+                        </div>
+                    </div>
+                    <p id="form-message" class="form-message" role="alert"></p>
+                    <div class="form-actions">
+                        <button id="submit-project" class="button button--primary" type="submit">Crear proyecto</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel projects-panel" aria-labelledby="projects-title">
+                <div class="panel-header">
+                    <h2 id="projects-title">Proyectos</h2>
+                    <span id="results-count" aria-live="polite">0 proyectos</span>
+                </div>
+
+                <div class="filters" role="group" aria-label="Buscar, filtrar y ordenar">
+                    <div class="field">
+                        <label for="search-projects">Buscar</label>
+                        <input id="search-projects" type="search" placeholder="Nombre o cliente" maxlength="100">
+                    </div>
+                    <div class="field">
+                        <label for="filter-status">Estado</label>
+                        <select id="filter-status"><option value="">Todos</option><option value="pendiente">Pendiente</option><option value="en-progreso">En progreso</option><option value="completado">Completado</option></select>
+                    </div>
+                    <div class="field">
+                        <label for="filter-priority">Prioridad</label>
+                        <select id="filter-priority"><option value="">Todas</option><option value="baja">Baja</option><option value="media">Media</option><option value="alta">Alta</option></select>
+                    </div>
+                    <div class="field">
+                        <label for="sort-projects">Ordenar por</label>
+                        <select id="sort-projects">
+                            <option value="createdAt">Creación</option>
+                            <option value="updatedAt">Actualización</option>
+                            <option value="dueDate">Fecha límite</option>
+                            <option value="name">Nombre</option>
+                            <option value="priority">Prioridad</option>
+                            <option value="status">Estado</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="order-projects">Dirección</label>
+                        <select id="order-projects"><option value="desc">Descendente</option><option value="asc">Ascendente</option></select>
+                    </div>
+                    <button id="clear-filters" class="button button--ghost clear-filters" type="button">Limpiar</button>
+                </div>
+
+                <p id="storage-message" class="form-message" role="alert"></p>
+                <div id="project-list" class="project-list" aria-live="polite"></div>
+                <div id="empty-state" class="empty-state">
+                    <h3>Aún no tienes proyectos</h3>
+                    <p>Crea tu primer proyecto con el formulario de arriba.</p>
+                </div>
+                <nav id="pagination" class="pagination" aria-label="Paginación"></nav>
+            </section>
+
+            <section id="project-detail" class="panel detail-panel" aria-labelledby="detail-title" hidden>
+                <div class="panel-header">
+                    <h2 id="detail-title">Detalle del proyecto</h2>
+                    <button id="close-detail" class="button button--ghost" type="button">Cerrar</button>
+                </div>
+                <div id="project-detail-content"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <p>Los datos se guardan en el servidor y se comparten entre tus dispositivos. Los datos de otras cuentas permanecen separados.</p>
+    </footer>
+</body>
+</html>
