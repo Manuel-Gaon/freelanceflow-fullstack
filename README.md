@@ -1,5 +1,7 @@
 # FreelanceFlow Full-Stack
 
+**Demo online:** [freelanceflow-fullstack.onrender.com](https://freelanceflow-fullstack.onrender.com) (plan gratuito: puede tardar unos segundos en despertar).
+
 Versión full-stack separada de FreelanceFlow. Conserva el flujo original—proyectos, clientes, resumen, fecha límite, estado, prioridad y stack—y añade **cuentas, persistencia real, permisos por usuario, seguridad, tests y despliegue preparado**.
 
 > **Base de datos:** esta versión ejecutable usa **SQLite integrado en Node.js**, sin servicios externos. SQLite es apropiado para una instancia local o pequeña. Para varias instancias/producción con mayor tráfico, consulta [docs/POSTGRESQL.md](docs/POSTGRESQL.md). **Docker/PostgreSQL no se han ejecutado en este equipo porque no están instalados.**
