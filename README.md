@@ -2,7 +2,9 @@
 
 **Demo online:** [freelanceflow-fullstack.onrender.com](https://freelanceflow-fullstack.onrender.com) (plan gratuito: puede tardar unos segundos en despertar).
 
-Versión full-stack separada de FreelanceFlow. Conserva el flujo original—proyectos, clientes, resumen, fecha límite, estado, prioridad y stack—y añade **cuentas, persistencia real, permisos por usuario, seguridad, tests y despliegue preparado**.
+> **Demo y persistencia:** el servicio está desplegado en **Render**. El plan gratuito no incluye disco persistente, así que la base SQLite de la demo puede reiniciarse al redesplegar o reiniciar el servicio. La persistencia real requiere un disco persistente o PostgreSQL.
+
+Versión full-stack separada de FreelanceFlow. Conserva el flujo original—proyectos, clientes, resumen, fecha límite, estado, prioridad y stack—y añade **cuentas, persistencia real, permisos por usuario, seguridad, tests y despliegue público en Render**.
 
 > **Base de datos:** esta versión ejecutable usa **SQLite integrado en Node.js**, sin servicios externos. SQLite es apropiado para una instancia local o pequeña. Para varias instancias/producción con mayor tráfico, consulta [docs/POSTGRESQL.md](docs/POSTGRESQL.md). **Docker/PostgreSQL no se han ejecutado en este equipo porque no están instalados.**
 
@@ -220,7 +222,7 @@ Guarda el portapapeles como `.json`. `client` puede estar vacío/omitido. El `st
 - No reutilices contraseñas reales ni secretos de desarrollo. Esta app no necesita un `SESSION_SECRET` porque los tokens no se firman; se almacenan hashes server-side.
 - Haz backups de la base SQLite incluyendo consistencia del journal WAL; para producción multi-instancia prefiere PostgreSQL.
 - Revisa `docs/POSTGRESQL.md` para migración.
-- Actualiza dependencias y ejecuta `npm audit`, tests y migraciones en staging. No se afirma despliegue real.
+- Actualiza dependencias y ejecuta `npm audit`, tests y migraciones en staging. La demo pública está desplegada en Render; Docker y PostgreSQL no se han probado en este equipo.
 
 ### Docker
 
@@ -242,7 +244,7 @@ Para HTTPS público, `COOKIE_SECURE=true`. Un contenedor con volumen `/data` man
 
 ## Integrar en el portafolio actual
 
-`Proyectos/proyecto` conserva el portafolio. Su tarjeta FreelanceFlow anterior (`freelanceflow.html`, `freelanceflow.css`, `freelanceflow.js`) ha sido reemplazada por una tarjeta **FreelanceFlow Full-Stack**; no se ha eliminado el portafolio ni contenido no relacionado. La tarjeta actualmente abre `http://localhost:3000`, proporcionado por este proyecto. Si tienes URL desplegada, reemplaza ese enlace por la URL real; no inventes repositorio público ni capturas. Actualiza stack y decisiones técnicas según lo que realmente publiques. GitHub Pages solo sirve el portafolio estático; el backend necesita Node.js + SQLite/PostgreSQL persistente. No marques Docker/PostgreSQL/producción como verificados hasta probarlos.
+`Proyectos/proyecto` conserva el portafolio. Su tarjeta FreelanceFlow anterior (`freelanceflow.html`, `freelanceflow.css`, `freelanceflow.js`) ha sido reemplazada por una tarjeta **FreelanceFlow Full-Stack** que abre la demo pública: [freelanceflow-fullstack.onrender.com](https://freelanceflow-fullstack.onrender.com). GitHub Pages solo sirve el portafolio estático; el backend necesita Node.js + SQLite/PostgreSQL persistente. No marques Docker/PostgreSQL como verificados hasta probarlos.
 
 ## Limitaciones actuales
 
@@ -252,4 +254,4 @@ Para HTTPS público, `COOKIE_SECURE=true`. Un contenedor con volumen `/data` man
 - Sin email, pagos, calendario externo ni integraciones.
 - Sin elección de idioma; interfaz en español.
 - SQLite para una sola instancia. Multi-instancia requiere PostgreSQL + store compartido de rate limit + gestión operativa.
-- No se ha probado Docker, PostgreSQL ni despliegue público en este entorno. La prueba de navegador Playwright + Microsoft Edge sí se ha ejecutado localmente; no se incluye por defecto en CI.
+- Docker y PostgreSQL no se han probado en este equipo. La demo pública está desplegada en Render. La prueba de navegador Playwright + Microsoft Edge sí se ha ejecutado localmente; no se incluye por defecto en CI.
